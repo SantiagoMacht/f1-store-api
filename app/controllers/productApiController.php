@@ -47,12 +47,12 @@ class ProductApiController extends ApiController{
         
         $body = $this->getData();
 
-        $name = $body->name;
-        $price = $body->price;
-        $stock= $body->stock;
-        $category = $body->CategoryId;
-
         if(isset($body->name, $body->price, $body->stock, $body->CategoryId)){
+            $name = $body->name;
+            $price = $body->price;
+            $stock = $body->stock;
+            $category = $body->CategoryId;
+
  			$id = $this->modelProd->insertProduct($name, $price, $stock, $category);
 
  	    	$this->view->response('El producto fue insertado con el id= ' .$id, 201);

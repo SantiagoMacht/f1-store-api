@@ -37,7 +37,7 @@ class CategoryApiController extends ApiController{
             if(!empty($category)){
                 return $this->view->response($category, 200);
             } else {
-                $this->view->response('No existe el producto con el ID seleccionado', 404);
+                $this->view->response('No existe la categoría con el ID seleccionado', 404);
             }
         }
     }
@@ -82,9 +82,9 @@ class CategoryApiController extends ApiController{
 
         if($marca){
             $this->modelCategory->deleteCategory($id);
-            $this->view->response('La marca con el id= '.$id. ' ha sido borrada.', 200);
+            $this->view->response('La categoría con id= '.$id.' ha sido borrada.', 200);
         } else {
-            $this->view->response('La marca con el id= '.$id.' no existe.', 404);
+            $this->view->response('La categoría con id= '.$id.' no existe.', 404);
         }
     }
 }

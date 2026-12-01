@@ -1,5 +1,5 @@
 <?php
-require_once "database\config.php";
+require_once "database/config.php";
  
 class Model{
 	protected $db;

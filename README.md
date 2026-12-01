@@ -1,111 +1,128 @@
-Esta API REST le permitirá manejar el ABM de los productos y categorias del sitio web.
+# 🏎️ F1 Store API
 
-importar desde PHPMyAdmin : database/formula1.sql
+[![CI](https://github.com/SantiagoMacht/f1-store-api/actions/workflows/ci.yml/badge.svg)](https://github.com/SantiagoMacht/f1-store-api/actions/workflows/ci.yml)
 
-Integrantes : Santiago Tomás Macht (santimacht2468@gmail.com) - Juan Cruz Olaechea(olaecheajc@gmail.com)
+**API REST** en PHP para gestionar los **productos** y **categorías** de la tienda [F1 Store](https://github.com/SantiagoMacht/f1-store). Permite listar, consultar, crear, modificar y eliminar recursos, con **ordenamiento por cualquier campo** y respuestas en JSON con los códigos HTTP correspondientes.
 
-para que se generen las tablas automaticamente hay que tener creada una db llamada "formula1" y en postman generar alguna consulta (GET por ejemplo)
+## 🛠️ Tecnologías y conceptos
 
+| | |
+|---|---|
+| Lenguaje | PHP 8 + PDO |
+| Base de datos | MySQL / MariaDB |
+| Arquitectura | MVC adaptado a API (Modelos, Controladores, `ApiView` que serializa a JSON) |
+| Ruteo | Router propio con soporte de **verbos HTTP** (`GET`, `POST`, `PUT`, `DELETE`) y parámetros (`:ID`) |
+| Buenas prácticas | Códigos de estado (`200`, `201`, `400`, `404`), validación de parámetros de ordenamiento contra una lista blanca, consultas preparadas |
 
+## 🚀 Instalación local
 
-ACCIONES QUE SE PUEDEN REALIZAR EN ESTA TERCERA ENTREGA:
+1. Tener [XAMPP](https://www.apachefriends.org/) (Apache + PHP + MySQL) con **mod_rewrite** habilitado.
+2. Clonar dentro de `htdocs`:
+   ```bash
+   cd C:/xampp/htdocs
+   git clone https://github.com/SantiagoMacht/f1-store-api.git
+   ```
+3. En http://localhost/phpmyadmin crear la base `formula1` e importar [`database/formula1.sql`](database/formula1.sql).
+   *(Si la base existe pero está vacía, las tablas se crean solas en la primera petición.)*
+4. Ajustar usuario/contraseña de MySQL en [`database/config.php`](database/config.php) si hace falta.
+5. Probar: http://localhost/f1-store-api/api/productos
 
-Productos: Listar (GET, con o sin parámetros), eliminar (DELETE), agregar (POST), modificar (PUT).
+**URL base:** `http://localhost/f1-store-api/api`
 
-Categorias: Listar (GET, con o sin parámetros), eliminar (DELETE), agregar (POST), modificar (PUT).
+## 📚 Endpoints
 
--ENDPOINT: PRODUCTOS-
+### Productos
 
-localhost/web2/web2-tpe3/api/productos (GET)
-Esta url sin ningún parámetro, utilizando el verbo GET, va a listar los productos del sitio web según vienen de la base de datos.
+| Método | Endpoint | Descripción | Respuestas |
+|---|---|---|---|
+| `GET` | `/productos` | Lista todos los productos | `200` |
+| `GET` | `/productos?sort={campo}&order={asc\|desc}` | Lista ordenada | `200`, `400` |
+| `GET` | `/productos/:ID` | Obtiene un producto | `200`, `404` |
+| `POST` | `/productos` | Crea un producto | `201`, `400` |
+| `PUT` | `/productos/:ID` | Modifica un producto | `200`, `404` |
+| `DELETE` | `/productos/:ID` | Elimina un producto | `200`, `404` |
 
-Se pueden ordenar los productos según los siguientes campos:
+Campos válidos para `sort`: `product_id`, `name`, `price`, `stock`, `CategoryId`.
 
--product_id
--name
--price
--stock
--CategoryId
-
-Si quisiera ordenar los productos por "name" de manera ascendente, la url quedaría de la siguiente manera:
-
-localhost/web2-tpe3/api/productos?sort=name&order=asc
-
-localhost/web2-tpe3/api/productos/:ID (GET)
-En este caso, si se le agrega a la url anterior, una barra y un ID se podrá traer el producto que posea dicho ID.
-
-Si quisieras ver el producto con ID= 100, la url quedaría de la siguiente manera: Eligiendo el verbo GET:
-localhost/web2-tpe3/api/productos/100
-
-localhost/web2-tpe3/api/productos/:ID (DELETE)
-Utilizando el verbo DELETE y especificando el ID del producto (/ID), se podrá eliminar el producto que posea dicho ID.
-
-Si quisieras borrar el producto con ID= 100, la url quedaría de la siguiente manera: Eligiendo el verbo DELETE:
-localhost/web2-tpe3/api/productos/100
-
-agregar un producto (POST)
-Seleccione el verbo POST y coloque la url correspondiente, en este caso:
-localhost/web2-tpe3/api/productos
-En la pestaña "Body" deberá colocar los valores de los siguientes campos: 
-
+**Body para `POST` / `PUT`:**
+```json
 {
-  "name": "Nombre del producto",
+  "name": "Gorra Ferrari 2023",
   "price": 29.99,
   "stock": 100,
   "CategoryId": 1
 }
+```
 
-Por último presionar el botón "send" para realizar la acción.
+### Categorías
 
-modificar un producto (PUT)
-Seleccione el verbo PUT y coloque la url correspondiente con su respectivo ID, en este caso:
-localhost/web2-tpe3/api/productos/ID
-En la pestaña "Body" deberá cambiar los valores de los campos que quiera modificar:
+| Método | Endpoint | Descripción | Respuestas |
+|---|---|---|---|
+| `GET` | `/categorias` | Lista todas las categorías | `200` |
+| `GET` | `/categorias?sort={campo}&order={asc\|desc}` | Lista ordenada | `200`, `400` |
+| `GET` | `/categorias/:ID` | Obtiene una categoría | `200`, `404` |
+| `POST` | `/categorias` | Crea una categoría | `201`, `400` |
+| `PUT` | `/categorias/:ID` | Modifica una categoría | `200`, `400`, `404` |
+| `DELETE` | `/categorias/:ID` | Elimina una categoría | `200`, `404` |
 
-{
-  "name": "Nuevo nombre",
-  "price": 39.99,
-  "stock": 150,
-  "CategoryId": 2
-}
+Campos válidos para `sort`: `CategoryId`, `type`.
 
-Por último presionar el botón "send" para realizar la acción.
+**Body para `POST` / `PUT`:**
+```json
+{ "type": "Camperas" }
+```
 
--ENDPOINT: CATEGORIAS-
+## 🧪 Ejemplos con cURL
 
-localhost/web2/web2-tpe3/api/cateogorias (GET)
-Esta url sin ningún parámetro, utilizando el verbo GET, va a listar las categorias del sitio web según vienen de la base de datos.
+```bash
+# Productos ordenados por precio, de mayor a menor
+curl "http://localhost/f1-store-api/api/productos?sort=price&order=desc"
 
-localhost/web2-tpe3/api/categorias/:ID (GET)
-En este caso, si se le agrega a la url anterior, una barra y un ID se podrá traer la categoria que posea dicho ID.
+# Un producto puntual
+curl http://localhost/f1-store-api/api/productos/3
 
-Si quisieras ver la categoria con ID= 2, la url quedaría de la siguiente manera: Eligiendo el verbo GET:
-localhost/web2-tpe3/api/categorias/2
+# Crear un producto
+curl -X POST http://localhost/f1-store-api/api/productos \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Buzo McLaren","price":59.99,"stock":20,"CategoryId":3}'
 
-localhost/web2-tpe3/api/categorias/:ID (DELETE)
-Utilizando el verbo DELETE y especificando el ID de de la categoria (/ID), se podrá eliminar la categoria que posea dicho ID.
+# Modificar una categoría
+curl -X PUT http://localhost/f1-store-api/api/categorias/2 \
+  -H "Content-Type: application/json" \
+  -d '{"type":"Remeras oficiales"}'
 
-Si quisieras borrar la categoria con ID= 2, la url quedaría de la siguiente manera: Eligiendo el verbo DELETE:
-localhost/web2-tpe3/api/categorias/2
+# Eliminar un producto
+curl -X DELETE http://localhost/f1-store-api/api/productos/3
+```
 
-agregar una categoria (POST)
-Seleccione el verbo POST y coloque la url correspondiente, en este caso:
-localhost/web2-tpe3/api/categorias
-En la pestaña "Body" deberá colocar los valores de los siguientes campos: 
+También se puede probar con [Postman](https://www.postman.com/) o la extensión *Thunder Client* de VS Code.
 
-{
-  "type": "Nombre de la nueva categoria"
-}
+## 📁 Estructura
 
-Por último presionar el botón "send" para realizar la acción.
+```
+f1-store-api/
+├── router.php                 # Define las rutas (recurso + verbo HTTP -> controlador)
+├── .htaccess                  # Redirige /api/* a router.php
+├── libs/router.php            # Implementación del router
+├── app/
+│   ├── controllers/           # ApiController (base), ProductApiController, CategoryApiController
+│   ├── models/                # Acceso a datos con PDO
+│   └── views/ApiView.php      # Respuesta JSON + código de estado HTTP
+└── database/                  # config.php y script SQL
+```
 
-modificar una categoria (PUT)
-Seleccione el verbo PUT y coloque la url correspondiente con su ID, en este caso:
-localhost/web2-tpe3/api/categorias/ID
-En la pestaña "Body" deberá cambiar los valores de los campos que quiera modificar:
+## 🗺️ Próximas mejoras
 
-{
-  "type": "Nuevo nombre"
-}
+- [ ] Autenticación con **JWT** para proteger `POST`, `PUT` y `DELETE`.
+- [ ] Paginación (`?page=1&limit=10`) y filtros (`?CategoryId=2`).
+- [ ] Validar el body completo en `PUT` y devolver el recurso creado/modificado.
+- [ ] Colección de Postman exportada en el repo.
 
-Por último presionar el botón "send" para realizar la acción.
+## 👥 Autores
+
+Proyecto grupal de la materia **Web 2** — Tecnicatura Universitaria en Desarrollo de Aplicaciones Informáticas (TUDAI), 2023.
+
+- Santiago Macht
+- Juan Cruz Olaechea
+
+**Uso de marcas:** Fórmula 1, F1 y los nombres y logos de los equipos pertenecen a sus respectivos dueños. Se usan **solo con fines educativos**, en el marco de un trabajo práctico universitario y sin fines comerciales.

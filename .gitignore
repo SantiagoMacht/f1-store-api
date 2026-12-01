@@ -1,0 +1,12 @@
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Dependencias de Composer (si se agregan en el futuro)
+vendor/
+
+# Configuracion local con credenciales reales (usar database/config.php como ejemplo)
+.env
